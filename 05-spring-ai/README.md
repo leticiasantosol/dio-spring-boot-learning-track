@@ -1,85 +1,138 @@
-# DIO Spring Boot - Final Project 05: Spring AI (budgeting)
+# API de Controle Financeiro com Spring AI
 
-## Introduction
+Projeto desenvolvido como desafio final do módulo **Spring AI** da trilha de Spring Boot da Digital Innovation One (DIO).
 
-This final module applies Spring AI in a budgeting API while preserving the same layered architecture used across the track.
+A aplicação permite registrar e consultar despesas financeiras por meio de requisições REST e comandos de voz processados com Inteligência Artificial.
 
-The goal is to integrate AI capabilities without bypassing domain and use case boundaries.
+## Funcionalidades
 
-## Code Context
+- Cadastro de transações financeiras.
+- Consulta de transações por categoria.
+- Transcrição de áudio para texto.
+- Interpretação de comandos financeiros utilizando IA.
+- Execução de operações por meio de Tool Calling.
+- Conversão das respostas da IA em áudio MP3.
+- Persistência de dados utilizando PostgreSQL.
 
-The project processes voice commands to create and query financial transactions.
+## Como funciona
 
-Primary flow:
+O fluxo principal de processamento por voz funciona da seguinte maneira:
 
-1. Client uploads an audio file.
-2. Audio is transcribed into text.
-3. The model selects an application tool/use case.
-4. The use case persists or queries transaction data.
-5. The final response is converted to audio.
+1. O usuário envia um arquivo de áudio.
+2. O Spring AI utiliza o modelo de transcrição da OpenAI para converter o áudio em texto.
+3. O ChatClient envia a mensagem ao modelo de IA.
+4. O modelo interpreta a intenção do usuário e seleciona a ferramenta correspondente.
+5. A ferramenta executa o caso de uso responsável por registrar ou consultar transações.
+6. O resultado é convertido em áudio e retornado ao usuário em formato MP3.
 
-## Project Structure
+## Tecnologias utilizadas
 
-- `src/main/java/dio/budgeting/domain`
-  - Domain model and repository contract.
-- `src/main/java/dio/budgeting/application`
-  - Use cases used by both REST and AI tool calling.
-- `src/main/java/dio/budgeting/infrastructure`
-  - HTTP adapters, JPA adapters, and integration glue.
+- Java 21
+- Spring Boot
+- Spring AI
+- Spring Web
+- Spring Data JPA
+- PostgreSQL
+- Gradle
+- OpenAI API
 
-## Module-Specific Topics
+## Arquitetura do projeto
 
-### Speech-to-text
+O projeto mantém uma arquitetura em camadas, separando as responsabilidades:
 
-- Uses `TranscriptionModel` for audio transcription.
-- Model settings are configured in `application.properties`.
+- **Domain:** contém as entidades, categorias e contratos do domínio.
+- **Application:** contém os casos de uso responsáveis pelas operações financeiras.
+- **Infrastructure:** contém as implementações de persistência e integrações externas.
+- **HTTP:** disponibiliza os endpoints REST e a integração com o processamento de áudio.
 
-### Tool calling
+## Endpoints
 
-- `ChatClient` registers use-case tools.
-- `@Tool` methods expose business capabilities to the model.
+| Método | Endpoint | Descrição |
+|---|---|---|
+| POST | `/transactions` | Registra uma transação |
+| GET | `/transactions/{category}` | Consulta transações por categoria |
+| POST | `/transactions/ai` | Processa um comando de voz |
 
-### Text-to-speech
+### Categorias disponíveis
 
-- `TextToSpeechModel` produces MP3 output from final text.
-- AI endpoint returns generated audio.
+- `GROCERIES`: mercado e alimentos.
+- `PHARMA`: farmácia e medicamentos.
+- `AUTO`: despesas relacionadas a automóveis.
 
-## Spring AI Documentation
+### Exemplo de cadastro
 
-- Spring AI Reference: https://docs.spring.io/spring-ai/reference/index.html
-- ChatModel API: https://docs.spring.io/spring-ai/reference/api/chatmodel.html
-- ChatClient API: https://docs.spring.io/spring-ai/reference/api/chatclient.html
-- Tools API: https://docs.spring.io/spring-ai/reference/api/tools.html
-- Audio Transcriptions API: https://docs.spring.io/spring-ai/reference/api/audio/transcriptions.html
-- Audio Speech API: https://docs.spring.io/spring-ai/reference/api/audio/speech.html
+**POST** `/transactions`
 
-## Shared Architecture References
-
-Common architecture concepts are documented in the root README:
-
-- [DDD layers](../README.md#ddd-layered-architecture)
-- [Class vs record](../README.md#java-class-vs-java-record-in-domain-modeling)
-- [Strong typed identifiers](../README.md#strong-typed-identifiers)
-- [Repository pattern](../README.md#repository-pattern)
-- [Use cases and Clean Architecture](../README.md#use-cases-and-clean-architecture)
-- [Docker Compose support](../README.md#docker-compose-support-in-development)
-
-## How to Run
-
-Set your OpenAI API key:
-
-```bash
-export OPENAI_API_KEY="your_api_key_here"
+```json
+{
+  "description": "Compra no mercado",
+  "category": "GROCERIES",
+  "amount": 5000
+}
 ```
 
-Run the application and tests:
+O valor é informado em centavos. Portanto, `5000` representa R$ 50,00.
 
-```bash
-./gradlew bootRun
-./gradlew test
+### Processamento por áudio
+
+**POST** `/transactions/ai`
+
+Envie um arquivo de áudio utilizando `multipart/form-data`, com o campo `file`.
+
+A resposta é gerada em formato MP3.
+
+## Configuração e execução
+
+### Pré-requisitos
+
+- Java 21
+- PostgreSQL
+- Chave de API da OpenAI
+
+### 1. Configurar o banco de dados
+
+Crie um banco de dados PostgreSQL chamado:
+
+```sql
+CREATE DATABASE budgeting;
 ```
 
-## Notes
+Configure as seguintes variáveis de ambiente:
 
-- Educational final project focused on AI plus architectural discipline.
-- External provider integration tests may require active credentials.
+- `DB_USERNAME`: usuário do PostgreSQL.
+- `DB_PASSWORD`: senha do PostgreSQL.
+- `OPENAI_API_KEY`: chave de API da OpenAI.
+
+**Importante:** não compartilhe ou envie sua chave de API para o GitHub.
+
+### 2. Executar a aplicação
+
+No terminal, acesse a pasta `05-spring-ai` e execute:
+
+```bash
+.\gradlew.bat build
+```
+
+Depois, inicie a aplicação:
+
+```bash
+.\gradlew.bat bootRun
+```
+
+A API estará disponível em:
+
+`http://localhost:8080`
+
+## Aprendizados
+
+Este projeto explora a integração de Inteligência Artificial em uma aplicação Spring Boot, utilizando Spring AI para processamento de linguagem natural, transcrição de áudio, geração de voz e Tool Calling.
+
+Também reforça conceitos de arquitetura em camadas, separação de responsabilidades, persistência de dados e desenvolvimento de APIs REST.
+
+## Referências
+
+- [Spring AI Documentation](https://docs.spring.io/spring-ai/reference/index.html)
+- [Spring AI ChatClient](https://docs.spring.io/spring-ai/reference/api/chatclient.html)
+- [Spring AI Tool Calling](https://docs.spring.io/spring-ai/reference/api/tools.html)
+- [OpenAI Platform](https://platform.openai.com/)
+- [Repositório original da DIO](https://github.com/digitalinnovationone/dio-spring-boot-learning-track)
